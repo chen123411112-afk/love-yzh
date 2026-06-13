@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>给杨子晗</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    height:100vh;
+    overflow:hidden;
+    font-family:"PingFang SC","Microsoft YaHei",sans-serif;
+    background:linear-gradient(180deg,#101827,#1e293b);
+    color:#fff;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+#stars{
+    position:fixed;
+    inset:0;
+    z-index:0;
+}
+
+.music{
+    position:fixed;
+    top:18px;
+    right:18px;
+    width:46px;
+    height:46px;
+    border-radius:50%;
+    background:rgba(255,255,255,.12);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    z-index:999;
+    font-size:22px;
+    backdrop-filter:blur(8px);
+}
+
+.spin{
+    animation:spin 4s linear infinite;
+}
+
+@keyframes spin{
+    from{transform:rotate(0deg);}
+    to{transform:rotate(360deg);}
+}
+
+.card{
+    position:relative;
+    z-index:2;
+    width:88%;
+    max-width:420px;
+    background:rgba(255,255,255,.08);
+    backdrop-filter:blur(12px);
+    border-radius:24px;
+    padding:35px 25px;
+    text-align:center;
+}
+
+h1{
+    font-size:30px;
+    margin-bottom:25px;
+}
+
+.content{
+    font-size:17px;
+    line-height:2;
+    min-height:190px;
+}
+
+button{
+    margin-top:25px;
+    width:100%;
+    height:50px;
+    border:none;
+    border-radius:999px;
+    background:#fff;
+    color:#111;
+    font-size:16px;
+    font-weight:600;
+}
+
+.sign{
+    margin-top:20px;
+    opacity:.6;
+    font-size:13px;
+}
+</style>
+</head>
+<body>
+
+<audio id="bgm" loop>
+    <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<div class="music" id="musicBtn">🎵</div>
+
+<canvas id="stars"></canvas>
+
+<div class="card">
+
+<h1>给杨子晗</h1>
+
+<div class="content" id="text">
+有时候会觉得，<br><br>
+人与人之间的关系其实挺神奇的。<br><br>
+认识你之后，很多普通的瞬间，
+好像都变得更值得记住了。
+</div>
+
+<button id="btn">继续</button>
+
+<div class="sign">—— 陈栖</div>
+
+</div>
+
+<script>
+
+// 音乐部分
+const bgm = document.getElementById("bgm");
+const musicBtn = document.getElementById("musicBtn");
+
+function startMusic(){
+    bgm.play().then(()=>{
+        musicBtn.classList.add("spin");
+    }).catch(()=>{});
+}
+
+window.addEventListener("load",startMusic);
+
+musicBtn.addEventListener("click",function(){
+
+    if(bgm.paused){
+        bgm.play();
+        musicBtn.classList.add("spin");
+    }else{
+        bgm.pause();
+        musicBtn.classList.remove("spin");
+    }
+
+});
+
+// 页面内容
+const pages = [
+
+`有时候会觉得，<br><br>
+人与人之间的关系其实挺神奇的。<br><br>
+认识你之后，很多普通的瞬间，
+好像都变得更值得记住了。`,
+
+`可能是一条消息，<br>
+可能是一句分享。<br><br>
+
+也可能只是很普通的一天。<br><br>
+
+但我发现，<br>
+总会下意识想把发生的事情告诉你。`,
+
+`所以今天想认真说一句。`,
+
+`<div style="font-size:32px;font-weight:700;line-height:1.8">
+杨子晗，<br>
+我喜欢你。
+</div>
+<div style="margin-top:15px;font-size:14px;opacity:.7">
+谢谢你出现在我的生活里。
+</div>`
+];
+
+let index = 0;
+
+const text = document.getElementById("text");
+const btn = document.getElementById("btn");
+
+btn.addEventListener("click",function(){
+
+    // 第一次点击确保音乐开始
+    if(bgm.paused){
+        startMusic();
+    }
+
+    index++;
+
+    if(index < pages.length){
+        text.innerHTML = pages[index];
+    }
+
+    if(index === 2){
+        btn.innerText = "查看答案";
+    }
+
+    if(index === 3){
+        btn.style.display = "none";
+        fireworks();
+    }
+
+});
+
+// 星空背景
+const canvas = document.getElementById("stars");
+const ctx = canvas.getContext("2d");
+
+function resize(){
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+resize();
+window.onresize = resize;
+
+const stars=[];
+
+for(let i=0;i<100;i++){
+    stars.push({
+        x:Math.random()*canvas.width,
+        y:Math.random()*canvas.height,
+        r:Math.random()*2,
+        s:Math.random()*0.5+0.1
+    });
+}
+
+function draw(){
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    ctx.fillStyle="white";
+
+    stars.forEach(star=>{
+
+        ctx.beginPath();
+        ctx.arc(star.x,star.y,star.r,0,Math.PI*2);
+        ctx.fill();
+
+        star.y += star.s;
+
+        if(star.y > canvas.height){
+            star.y = 0;
+            star.x = Math.random()*canvas.width;
+        }
+    });
+
+    requestAnimationFrame(draw);
+}
+
+draw();
+
+// 告白特效
+function fireworks(){
+
+    for(let i=0;i<35;i++){
+
+        const el=document.createElement("div");
+
+        el.innerHTML=["✨","⭐","💫","🤍","🌙"][Math.floor(Math.random()*5)];
+
+        el.style.position="fixed";
+        el.style.left="50%";
+        el.style.top="50%";
+        el.style.fontSize="24px";
+        el.style.zIndex="999";
+
+        document.body.appendChild(el);
+
+        const x=(Math.random()-0.5)*600;
+        const y=(Math.random()-0.5)*600;
+
+        el.animate([
+            {transform:"translate(0,0)",opacity:1},
+            {transform:`translate(${x}px,${y}px)`,opacity:0}
+        ],{
+            duration:2000
+        });
+
+        setTimeout(()=>el.remove(),2000);
+    }
+}
+</script>
+
+</body>
+</html>
